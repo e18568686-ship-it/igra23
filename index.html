@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎈 Plural Nouns Adventure 🎈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 25%, #a1c4fd 50%, #c2e9fb 75%, #d4fc79 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 8px solid #fff;
+            position: relative;
+            animation: bounceIn 0.8s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 4px dashed #ff6b6b;
+        }
+
+        h1 {
+            color: #ff3860;
+            font-size: 2.3rem;
+            text-shadow: 3px 3px 0 #ffd93d;
+            margin-bottom: 10px;
+            animation: wiggle 2s infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+
+        .subtitle {
+            color: #555;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .question-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            color: white;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(102, 126, 234, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0); }
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+            line-height: 1.4;
+        }
+
+        /* Выделение слова в единственном числе */
+        .highlight-word {
+            background: linear-gradient(135deg, #ffd93d, #ff6b6b);
+            color: #fff;
+            padding: 5px 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+            display: inline-block;
+            animation: highlightPulse 1.5s ease-in-out infinite;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        @keyframes highlightPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+            50% { transform: scale(1.05); box-shadow: 0 6px 0 rgba(0,0,0,0.3); }
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 18px 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 6px 0 #0a7a6e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #0a7a6e;
+        }
+
+        .option-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #0a7a6e;
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%) !important;
+            box-shadow: 0 6px 0 #009476 !important;
+            animation: celebrate 0.5s ease-out;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #ff7675 0%, #d63031 100%) !important;
+            box-shadow: 0 6px 0 #b71c1c !important;
+            animation: shake 0.5s ease-out;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .progress-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s;
+        }
+
+        .progress-dot.active {
+            background: #ff6b6b;
+            transform: scale(1.3);
+            box-shadow: 0 0 10px #ff6b6b;
+        }
+
+        .progress-dot.done {
+            background: #00b894;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff3860;
+            margin: 15px 0;
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 10px;
+            border: 3px dashed #ffc107;
+        }
+
+        .results-screen {
+            text-align: center;
+            display: none;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-screen.active {
+            display: block;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #ff3860;
+            text-shadow: 4px 4px 0 #ffd93d;
+            margin: 20px 0;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        .message {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .message.excellent {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: white;
+        }
+
+        .message.good {
+            background: linear-gradient(135deg, #fdcb6e, #f39c12);
+            color: #333;
+        }
+
+        .message.try-again {
+            background: linear-gradient(135deg, #ff7675, #d63031);
+            color: white;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 18px 50px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 8px 0 #5a4fcf;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 0 #5a4fcf;
+        }
+
+        .restart-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #5a4fcf;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            background: #f00;
+            border-radius: 50%;
+            animation: fall linear forwards;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .emoji {
+            font-size: 2rem;
+            margin: 0 5px;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-text {
+                font-size: 1.4rem;
+            }
+            
+            .option-btn {
+                font-size: 1.1rem;
+                padding: 15px 10px;
+            }
+            
+            .game-container {
+                padding: 20px;
+                border-radius: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🎈 Plural Nouns Adventure 🎈</h1>
+            <div class="subtitle">Choose the correct plural form!</div>
+        </div>
+
+        <div class="score-display">
+            Score: <span id="score">0</span> / <span id="total">6</span> ⭐
+        </div>
+
+        <div class="progress" id="progress">
+            <div class="progress-dot active"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+        </div>
+
+        <div id="game-screen">
+            <div class="question-box">
+                <div class="question-text" id="question">Loading...</div>
+            </div>
+
+            <div class="options" id="options">
+                <!-- Options will be inserted here by JavaScript -->
+            </div>
+        </div>
+
+        <div class="results-screen" id="results-screen">
+            <h2>🎉 Game Over! 🎉</h2>
+            <div class="final-score" id="final-score">0/6</div>
+            <div class="message" id="message">Great job!</div>
+            <div style="font-size: 3rem; margin: 20px 0;">🎊 🎁 🎈 🎪 🎭 🎨</div>
+            <button class="restart-btn" onclick="restartGame()">Play Again! 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // Game data - 6 questions with plural nouns
+        const questions = [
+            {
+                singular: "a fish",
+                correct: "fish",
+                options: ["fish", "fishes", "fishs", "fishes"]
+            },
+            {
+                singular: "a sheep",
+                correct: "sheep",
+                options: ["sheeps", "sheep", "sheepes", "shoop"]
+            },
+            {
+                singular: "a cow",
+                correct: "cows",
+                options: ["cow", "cowes", "cows", "cow's"]
+            },
+            {
+                singular: "a cat",
+                correct: "cats",
+                options: ["cat", "cats", "cates", "cat's"]
+            },
+            {
+                singular: "a child",
+                correct: "children",
+                options: ["childs", "children", "childes", "child"]
+            },
+            {
+                singular: "a farm",
+                correct: "farms",
+                options: ["farm", "farms", "farmes", "farm's"]
+            }
+        ];
+
+        // Game state
+        let currentQuestion = 0;
+        let score = 0;
+        let gameActive = true;
+
+        // DOM Elements
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const scoreEl = document.getElementById('score');
+        const progressDots = document.querySelectorAll('.progress-dot');
+        const resultsScreen = document.getElementById('results-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const finalScoreEl = document.getElementById('final-score');
+        const messageEl = document.getElementById('message');
+
+        // Audio context for popper sound
+        let audioContext;
+
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch(e) {
+                console.log("Web Audio API not supported");
+            }
+        }
+
+        // Create popper/cracker sound effect
+        function playPopperSound() {
+            if (!audioContext) initAudio();
+            if (!audioContext) return;
+            
+            const duration = 0.3;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'triangle';
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + duration);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + duration);
+            
+            // Add some random pops
+            for(let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.type = 'sine';
+                    osc.frequency.value = 400 + Math.random() * 400;
+                    gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    osc.start();
+                    osc.stop(audioContext.currentTime + 0.1);
+                }, i * 50);
+            }
+        }
+
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffa500', '#ff69b4'];
+            
+            for(let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    document.body.appendChild(confetti);
+                    
+                    // Remove confetti after animation
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 4000);
+                }, i * 30);
+            }
+        }
+
+        // Load current question
+        function loadQuestion() {
+            if (currentQuestion >= questions.length) {
+                endGame();
+                return;
+            }
+
+            const q = questions[currentQuestion];
+            
+            // Update UI - highlighted singular word
+            questionEl.innerHTML = `What is the plural of <span class="highlight-word">${q.singular}</span>?`;
+            
+            // Update progress dots
+            progressDots.forEach((dot, index) => {
+                dot.classList.remove('active', 'done');
+                if (index < currentQuestion) dot.classList.add('done');
+                if (index === currentQuestion) dot.classList.add('active');
+            });
+            
+            // Create options
+            optionsEl.innerHTML = '';
+            
+            // Shuffle options for variety
+            const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+            
+            shuffledOptions.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option, q.correct, btn);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        // Check answer
+        function checkAnswer(selected, correct, btnElement) {
+            if (!gameActive) return;
+            
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            if (selected === correct) {
+                // Correct answer
+                btnElement.classList.add('correct');
+                score++;
+                scoreEl.textContent = score;
+                
+                // Disable all buttons briefly
+                buttons.forEach(btn => btn.disabled = true);
+                
+                // Show celebration emoji
+                btnElement.innerHTML += ' ✨';
+                
+                setTimeout(() => {
+                    currentQuestion++;
+                    if (currentQuestion < questions.length) {
+                        loadQuestion();
+                    } else {
+                        endGame();
+                    }
+                }, 800);
+                
+            } else {
+                // Wrong answer - immediate feedback and move on
+                btnElement.classList.add('wrong');
+                btnElement.innerHTML += ' ❌';
+                
+                // Highlight correct answer
+                buttons.forEach(btn => {
+                    if (btn.textContent === correct) {
+                        btn.classList.add('correct');
+                        btn.innerHTML += ' ✅';
+                    }
+                    btn.disabled = true;
+                });
+                
+                // Move to next question after short delay
+                setTimeout(() => {
+                    currentQuestion++;
+                    if (currentQuestion < questions.length) {
+                        loadQuestion();
+                    } else {
+                        endGame();
+                    }
+                }, 600);
+            }
+        }
+
+        // End game and show results
+        function endGame() {
+            gameActive = false;
+            gameScreen.style.display = 'none';
+            resultsScreen.classList.add('active');
+            
+            finalScoreEl.textContent = `${score}/${questions.length}`;
+            
+            // Set message based on score
+            if (score === 6) {
+                messageEl.textContent = "🌟 AMAZING! You're a plural master! 🌟";
+                messageEl.className = "message excellent";
+            } else if (score >= 4) {
+                messageEl.textContent = "👍 Great job! Keep practicing! 👍";
+                messageEl.className = "message good";
+            } else {
+                messageEl.textContent = "💪 Good try! Practice makes perfect! 💪";
+                messageEl.className = "message try-again";
+            }
+            
+            // Play popper sound and confetti
+            playPopperSound();
+            createConfetti();
+        }
+
+        // Restart game
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            gameActive = true;
+            scoreEl.textContent = score;
+            
+            resultsScreen.classList.remove('active');
+            gameScreen.style.display = 'block';
+            
+            // Remove any remaining confetti
+            document.querySelectorAll('.confetti').forEach(c => c.remove());
+            
+            loadQuestion();
+        }
+
+        // Initialize game
+        window.onload = function() {
+            initAudio();
+            loadQuestion();
+            
+            // Initialize audio on first user interaction
+            document.body.addEventListener('click', initAudio, { once: true });
+        };
+    </script>
+</body>
+</html>
